@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Money and Loans</title>
+<meta name="description" content="A calm, mobile-first tracker for your loans, EMIs and money owed to you. Works offline in the browser.">
+<meta name="theme-color" content="#002e6e">
+<meta property="og:title" content="Money and Loans">
+<meta property="og:description" content="Track loans, EMIs, money you have and money owed to you in one place.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23002e6e'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%2300b9f1' stroke-width='5'/%3E%3Cpath d='M26 25h12M26 31h12M29 25c7 0 7 8 0 8h-3l9 8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+
+<link href="https://fonts.googleapis.com/css2?family=Mulish:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f4f9;--card:#fff;--ink:#0d2144;--mute:#6b7a90;--line:#e3e9f1;--soft:#eaf1f9;--acc:#00b9f1;--accink:#002e6e;--top:#002e6e;--link:#0a6fcf;--btn2:#002e6e;--btn2ink:#fff;--ok:#12915a;--warn:#b26b00;--bad:#d03a56;--shadow:0 1px 2px rgba(0,46,110,.05),0 6px 18px rgba(0,46,110,.06);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1220;--card:#111c2f;--ink:#e9eff8;--mute:#8fa1ba;--line:#1d2c45;--soft:#17243a;--acc:#2bc3f5;--accink:#04223f;--top:#0d2347;--link:#5cc8ff;--btn2:#2bc3f5;--btn2ink:#04223f;--ok:#5fd4a0;--warn:#e6b36a;--bad:#f0a3b0;--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1220;--card:#111c2f;--ink:#e9eff8;--mute:#8fa1ba;--line:#1d2c45;--soft:#17243a;--acc:#2bc3f5;--accink:#04223f;--top:#0d2347;--link:#5cc8ff;--btn2:#2bc3f5;--btn2ink:#04223f;--ok:#5fd4a0;--warn:#e6b36a;--bad:#f0a3b0;--shadow:none;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 "Mulish",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+main{max-width:720px;margin:0 auto;padding:0 16px 110px}
+.top{background:var(--top);margin:0 -16px;padding:22px 16px 74px;box-shadow:0 0 0 100vmax var(--top);clip-path:inset(0 -100vmax)}
+h1{font-size:1.5rem;font-weight:900;margin:0 0 4px;letter-spacing:-.02em;color:#fff;line-height:1.2}
+p.sub{margin:0 0 8px;color:rgba(255,255,255,.78);font-size:.9rem}
+#sync{font-size:.76rem!important;margin:0!important;display:inline-block;padding:2px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:rgba(255,255,255,.88)!important}
+#sync:empty{display:none}
+body[data-tab]:not([data-tab="home"]) .top{padding-bottom:20px}
+h2{font-size:1rem;font-weight:800;color:var(--ink);margin:26px 0 10px}
+.hero{position:relative;overflow:hidden;margin-top:-52px;background:var(--card);color:var(--ink);border-radius:18px;border-left:5px solid var(--acc);padding:20px 20px 20px 18px;box-shadow:0 10px 28px rgba(0,30,80,.16)}
+.hero::after{content:"";position:absolute;right:-46px;top:-46px;width:150px;height:150px;border-radius:50%;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.hero>*{position:relative;z-index:1}
+.hero #status{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:800}
+.hero .big{font-size:2.6rem;font-weight:900;letter-spacing:-.03em;line-height:1.1;margin:6px 0 6px;color:var(--ink)}
+.hero #sub{font-size:.9rem;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+#stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:1.15rem;font-weight:800;letter-spacing:-.01em}
+.stat span{color:var(--mute);font-size:.78rem;font-weight:600}
+#stats .stat{position:relative}
+#stats .stat::before{content:"";display:block;width:36px;height:36px;border-radius:50%;background:var(--soft);margin-bottom:8px}
+#stats .stat::after{content:"";position:absolute;left:12px;top:12px;width:36px;height:36px;background:var(--link)}
+#stats .stat:nth-child(1)::after{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2.8'/%3E%3Cpath d='M2.5 10h19M6.5 15h4'/%3E%3C/svg%3E") center/19px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2.8'/%3E%3Cpath d='M2.5 10h19M6.5 15h4'/%3E%3C/svg%3E") center/19px no-repeat}
+#stats .stat:nth-child(2)::after{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.8' y='5' width='16.4' height='15' rx='2.6'/%3E%3Cpath d='M3.8 10h16.4M8 3v4M16 3v4'/%3E%3C/svg%3E") center/19px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.8' y='5' width='16.4' height='15' rx='2.6'/%3E%3Cpath d='M3.8 10h16.4M8 3v4M16 3v4'/%3E%3C/svg%3E") center/19px no-repeat}
+#stats .stat:nth-child(3)::after{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.4l2.7 2.7L16 9.8'/%3E%3C/svg%3E") center/19px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.4l2.7 2.7L16 9.8'/%3E%3C/svg%3E") center/19px no-repeat}
+#nextUp{border-left:4px solid var(--acc)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+label{display:block;font-size:.78rem;color:var(--mute);margin-bottom:5px;font-weight:700}
+input{width:100%;font:inherit;color:var(--ink);background:var(--soft);border:1.5px solid transparent;border-radius:10px;padding:11px 12px}
+input::placeholder{color:var(--mute);opacity:.7}
+input:focus{outline:none;border-color:var(--acc);background:var(--card)}
+button:focus-visible,.adder summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+button{font:inherit;font-weight:800;font-size:.88rem;cursor:pointer;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--link);padding:9px 14px}
+button:hover{background:var(--soft)}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+button.p:hover{filter:brightness(1.05)}
+.loan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.loan h3{margin:0;font-size:1rem;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.bar{height:6px;background:var(--soft);border-radius:99px;overflow:hidden;margin:12px 0 10px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.meta{display:flex;flex-wrap:wrap;gap:2px 16px;color:var(--mute);font-size:.84rem}
+.meta b{color:var(--ink)}
+.loan .meta span:first-child{flex-basis:100%;margin-bottom:2px}
+.loan .meta span:first-child b{font-size:1.35rem;font-weight:900;letter-spacing:-.02em}
+.act{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.empty{color:var(--mute);padding:20px;border:1.5px dashed var(--line);border-radius:14px;text-align:center;font-size:.92rem}
+.note{color:var(--mute);font-size:.8rem;margin-top:26px;line-height:1.6}
+.loan.done{border-left:4px solid var(--ok)}
+.cleared{color:var(--ok);font-weight:800;margin-top:8px;font-size:.9rem}
+.tab{display:none}.tab.on{display:block}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));gap:2px;z-index:5;box-shadow:0 -4px 16px rgba(0,30,80,.06)}
+.tabs button{flex:1;border:0;background:transparent;border-radius:10px;padding:8px 4px 6px;font-size:.76rem;color:var(--mute);font-weight:700}
+.tabs button::before{content:"";display:block;width:24px;height:24px;margin:0 auto 3px;background:currentColor}
+#nav-home::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10.8 12 3.5l8.5 7.3V19a1.5 1.5 0 0 1-1.5 1.5h-4.2v-5.8H9.2v5.8H5A1.5 1.5 0 0 1 3.5 19z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 10.8 12 3.5l8.5 7.3V19a1.5 1.5 0 0 1-1.5 1.5h-4.2v-5.8H9.2v5.8H5A1.5 1.5 0 0 1 3.5 19z'/%3E%3C/svg%3E") center/contain no-repeat}
+#nav-loans::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2.8'/%3E%3Cpath d='M2.5 10h19M6.5 15h4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2.8'/%3E%3Cpath d='M2.5 10h19M6.5 15h4'/%3E%3C/svg%3E") center/contain no-repeat}
+#nav-money::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8.5 8h7M8.5 11h7M10.3 8c3.4 0 3.4 4.7 0 4.7H8.8L14.2 17'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8.5 8h7M8.5 11h7M10.3 8c3.4 0 3.4 4.7 0 4.7H8.8L14.2 17'/%3E%3C/svg%3E") center/contain no-repeat}
+#nav-cleared::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.4l2.7 2.7L16 9.8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12.4l2.7 2.7L16 9.8'/%3E%3C/svg%3E") center/contain no-repeat}
+.tabs button[aria-current="page"]{color:var(--link);font-weight:900;background:transparent}
+.tabs button[aria-current="page"]::after{content:"";display:block;height:3px;width:26px;background:var(--acc);border-radius:3px;margin:4px auto 0}
+.adder{margin-bottom:14px}
+.adder summary{list-style:none;cursor:pointer;font-weight:800;font-size:.92rem;color:var(--btn2ink);background:var(--btn2);border-radius:12px;padding:12px 16px;text-align:center}
+.adder summary::-webkit-details-marker{display:none}
+.money5{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;margin-top:0}
+.money5 .stat{border:0;border-radius:0;box-shadow:none;border-right:1px solid var(--line);padding:12px 4px;text-align:center;background:transparent}
+.money5 .stat:last-child{border-right:0}
+.money5 .stat b{font-size:.9rem;white-space:nowrap;font-weight:900;letter-spacing:-.02em}
+.money5 .stat span{font-size:.64rem;display:block;line-height:1.25;overflow-wrap:anywhere;text-transform:uppercase;letter-spacing:.04em;font-weight:800}
+#mDiffNote,#mLeftNote{display:none!important}
+.cap{color:var(--mute);font-size:.78rem;margin:8px 2px 4px}
+.adj{margin-top:12px}
+.adjrow{display:flex;gap:8px}
+.adjrow input{flex:1;min-width:0}
+.adjrow button{white-space:nowrap}
+#nav-log::before{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.2 2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3.2 2'/%3E%3C/svg%3E") center/contain no-repeat}
+.logrow{display:flex;gap:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.logdot{flex:none;width:10px;height:10px;border-radius:50%;background:var(--acc);margin-top:6px}
+.logmsg{font-weight:700;font-size:.92rem;line-height:1.4}
+.logtime{color:var(--mute);font-size:.78rem;margin-top:2px}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+  <h1>Money and Loans</h1>
+  <p class="sub">Everything you have, owe and will get back, calmly in one place.</p>
+  <p class="sub" id="sync" style="font-size:.85rem;margin-top:-14px"></p>
+  </header>
+
+  <section class="tab on" id="tab-home">
+    <section class="hero" aria-live="polite">
+    <div class="msg" id="status"></div>
+    <div class="big" id="total">₹0</div>
+    <div class="msg" id="sub"></div>
+  </section>
+    <div class="grid" id="stats"></div>
+    <div class="box" id="nextUp" style="margin-top:12px"></div>
+    <h2>My money</h2>
+    <div class="grid money5" style="margin-top:0;margin-bottom:8px">
+    <div class="stat"><span>I have</span><b id="mHave">₹0</b></div>
+    <div class="stat"><span>I will get</span><b id="mGet">₹0</b></div>
+    <div class="stat"><span>Total</span><b id="mTotal">₹0</b></div>
+    <div class="stat"><span>Left after EMIs</span><b id="mLeft">₹0</b><span id="mLeftNote"></span></div>
+  </div>
+    <p class="cap">Total = I have + I will get. Left = what remains after this month’s EMIs.</p>
+  </section>
+
+  <section class="tab" id="tab-loans">
+    <h2>My loans</h2>
+    <details class="adder" id="addLoan"><summary>+ Add a loan</summary>
+    <div class="box" style="margin-top:10px">
+    <div class="row">
+      <div><label for="n">Loan name or app</label><input id="n" placeholder="e.g. Home loan, KreditBee"></div>
+      <div><label for="o">Amount left to pay (₹)</label><input id="o" type="number" min="0" inputmode="numeric"></div>
+      <div><label for="e">Monthly EMI (₹)</label><input id="e" type="number" min="0" inputmode="numeric"></div>
+      <div><label for="d">EMI date</label><input id="d" type="date"></div>
+      <div><label for="r">Interest per year (%)</label><input id="r" type="number" min="0" step="0.1" inputmode="decimal" placeholder="optional"></div>
+    </div>
+    <div class="act"><button class="p" id="add">Save loan</button><span id="err" class="bad"></span></div>
+  </div>
+    </details>
+    <div id="list"></div>
+    <p class="note">I can’t log in to your loan apps from here, so you enter each loan once and tap “Mark EMI paid” every month. Copy the numbers from the app or SMS. Your data is saved in this browser on this device only, so use the same browser each time. For a loan marked cleared, also check the NOC or closing letter from the lender.</p>
+  </section>
+
+  <section class="tab" id="tab-money">
+    <h2>Money I have</h2>
+    <div class="box">
+    <div class="row"><div><label for="have">Money I have now, cash and bank (₹)</label><input id="have" type="number" min="0" inputmode="numeric"></div></div>
+    <div class="adj"><label>Add or subtract money</label><div class="adjrow"><input type="number" min="0" inputmode="decimal" placeholder="Amount (₹)"><button data-adj="have" data-sign="1">+ Add</button><button data-adj="have" data-sign="-1">− Subtract</button></div></div>
+    <p id="net" style="margin:12px 0 0"></p>
+  </div>
+    <h2>Money others owe me</h2>
+    <div id="recv"></div>
+    <details class="adder" id="addRecv"><summary>+ Add a person</summary>
+    <div class="box" style="margin-top:10px">
+    <div class="row">
+      <div><label for="rn">Who owes me</label><input id="rn" placeholder="e.g. Rohit"></div>
+      <div><label for="ra">Amount (₹)</label><input id="ra" type="number" min="0" inputmode="numeric"></div>
+      <div><label for="rd">Return date (optional)</label><input id="rd" type="date"></div>
+    </div>
+    <div class="act"><button class="p" id="radd">Save</button><span id="rerr" class="bad"></span></div>
+  </div>
+    </details>
+    <h2>My income</h2>
+    <div class="box">
+    <div class="row">
+      <div><label for="inc">Monthly income (₹)</label><input id="inc" type="number" min="0" inputmode="numeric"></div>
+      <div><label for="exp">Monthly expenses without EMIs (₹)</label><input id="exp" type="number" min="0" inputmode="numeric"></div>
+    </div>
+    <p id="afford" style="margin:12px 0 0"></p>
+  </div>
+  </section>
+
+  <section class="tab" id="tab-cleared">
+    <h2>Cleared loans</h2>
+    <div id="clist"></div>
+  </section>
+  <section class="tab" id="tab-log">
+    <h2>Change log</h2>
+    <p class="cap" style="margin:0 0 12px">Every change you make is recorded here, newest first.</p>
+    <div id="logList"></div>
+  </section>
+</main>
+
+<nav class="tabs" aria-label="Sections">
+  <button id="nav-home" data-tab="home">Home</button>
+  <button id="nav-loans" data-tab="loans">Loans</button>
+  <button id="nav-money" data-tab="money">Money</button>
+  <button id="nav-cleared" data-tab="cleared">Cleared</button>
+  <button id="nav-log" data-tab="log">Log</button>
+</nav>
+
+<script>
+(function(){
+var KEY="loans-v1",S={loans:[],inc:0,exp:0};
+try{var raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
+S.recv=S.recv||[];S.have=S.have||0;S.log=S.log||[];
+var dbDoc=null,syncT=null,touched=false,editIdx=-1,editRecv=-1;
+function setSync(t){var e=document.getElementById("sync");if(e)e.textContent=t}
+function save(){touched=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(dbDoc){setSync("Saving…");clearTimeout(syncT);syncT=setTimeout(function(){dbDoc.set(JSON.parse(JSON.stringify(S))).then(function(){setSync("Saved online ✓")}).catch(function(){setSync("Could not save online. Saved on this device only.")})},600)}}
+var $=function(id){return document.getElementById(id)};
+var inr=function(x){return "₹"+Math.round(x).toLocaleString("en-IN")};
+function ym(d){return d.getFullYear()+"-"+(d.getMonth()+1)}
+function dueDate(l,now){var y=now.getFullYear(),m=now.getMonth();if(l.start){var s=new Date(l.start+"T00:00:00");if(s.getFullYear()*12+s.getMonth()>y*12+m)return s}var last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(l.day,last))}
+function state(l){
+  if(l.left<=0)return{k:"ok",t:"Cleared"};
+  var now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  if(l.paid===ym(now))return{k:"ok",t:"Paid this month"};
+  var dd=dueDate(l,now),diff=Math.round((dd-today)/864e5);
+  if(diff<0)return{k:"bad",t:"Overdue by "+(-diff)+" day"+(diff===-1?"":"s")};
+  if(diff<=5)return{k:"warn",t:diff===0?"Due today":"Due in "+diff+" day"+(diff===1?"":"s")};
+  return{k:"",t:"Due on "+dd.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})};
+}
+function render(){renderLog();
+  var act=S.loans.filter(function(l){return l.left>0});
+  var total=act.reduce(function(a,l){return a+l.left},0);
+  var emi=act.reduce(function(a,l){return a+l.emi},0);
+  var pend=act.filter(function(l){return l.paid!==ym(new Date())});
+  var pendAmt=pend.reduce(function(a,l){return a+l.emi},0);
+  var over=act.filter(function(l){return state(l).k==="bad"});
+  $("total").textContent=inr(total);document.querySelector(".hero").classList.toggle("party",act.length===0&&S.loans.length>0);
+  $("status").textContent=!S.loans.length?"No loans added yet":!act.length?"All loans are cleared":"Total amount left to pay";
+  $("sub").textContent=!act.length?(S.loans.length?"Nothing left to pay.":"Add your first loan below."):
+    over.length?"Overdue: "+over.map(function(l){return l.name}).join(", ")+". Pay these first.":
+    pend.length?"Still to pay this month: "+inr(pendAmt)+" across "+pend.length+" loan"+(pend.length===1?"":"s")+".":"All EMIs for this month are paid.";
+  $("stats").innerHTML=[["Active loans",act.length],["To pay this month",inr(pendAmt)],["Already cleared",S.loans.length-act.length]].map(function(s){return '<div class="stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>'}).join("");
+  var rec=S.recv.filter(function(r){return !r.got}),recTotal=rec.reduce(function(a,r){return a+r.amt},0),have=+S.have||0,net=have+recTotal-total;
+  $("mHave").textContent=short(have);$("mGet").textContent=short(recTotal);$("mTotal").textContent=short(have+recTotal);
+  var cur=have+recTotal-pendAmt;
+  $("mLeft").textContent=(cur<0?"-":"")+short(Math.abs(cur));
+  $("mLeftNote").textContent=pendAmt===0?"No EMI left to pay this month":cur>=0?"After paying "+inr(pendAmt)+" EMI this month":"Short, after paying "+inr(pendAmt)+" EMI this month";
+  $("mLeft").className=cur<0?"bad":"";
+  $("net").innerHTML=(total===0?"You have no loan to pay.":net>=0?"After clearing all loans you would still have <b class='ok'>"+inr(net)+"</b>.":"To clear all loans you are short by <b class='bad'>"+inr(-net)+"</b>.");
+  $("recv").innerHTML=S.recv.length?S.recv.map(function(r,i){
+    var od=!r.got&&r.date&&new Date(r.date+"T00:00:00")<new Date(new Date().setHours(0,0,0,0));
+    return '<div class="loan'+(r.got?' done':'')+'"><h3><span>'+esc(r.name)+'</span><span class="tag '+(r.got?'ok':od?'bad':'warn')+'">'+(r.got?'Received':od?'Late':'Waiting')+'</span></h3><div class="meta"><span>Amount: <b>'+inr(r.amt)+'</b></span>'+(r.date?'<span>Return date: '+new Date(r.date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+'</span>':'')+'</div>'+(editRecv===i&&!r.got?rEditor(r,i):'')+'<div class="act">'+(r.got?'':'<button class="p" data-got="'+i+'">Money received</button><button data-redit="'+i+'">Change amount</button>')+'<button data-rdel="'+i+'">Remove</button></div></div>';
+  }).join(""):'<div class="empty">Nobody owes you money yet. Add one below.</div>';
+  var inc=+S.inc||0,exp=+S.exp||0;
+  if(!inc){$("afford").textContent="Enter your income to see how much EMI you can safely carry."}
+  else{
+    var maxEmi=inc*0.4,room=maxEmi-emi,free=inc-exp-emi;
+    $("afford").innerHTML="Your EMIs use <b>"+Math.round(emi/inc*100)+"%</b> of your income (a safe limit is about 40%). "+
+      (room>0?"You can add up to <b>"+inr(room)+"</b> of new EMI.":'<b class="bad">Do not take a new loan.</b> You are above the safe limit.')+
+      " After expenses and EMIs you keep <b class='"+(free<0?"bad":"ok")+"'>"+inr(free)+"</b> a month.";
+  }
+  $("list").innerHTML=S.loans.length?sortedIdx().map(function(i){var l=S.loans[i];
+    var s=state(l),pct=l.orig?Math.max(0,Math.min(100,(1-l.left/l.orig)*100)):0;
+    return '<div class="loan'+(l.left<=0?' done':'')+'"><h3><span>'+esc(l.name)+'</span><span class="tag '+s.k+'">'+s.t+'</span></h3>'+(l.left<=0?'<div class="cleared">✓ Loan cleared. Nothing left to pay'+(l.clearedOn?' (since '+l.clearedOn+')':'')+'.</div>':'')+
+      '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="meta"><span>Left: <b>'+inr(Math.max(0,l.left))+'</b></span><span>EMI: '+inr(l.emi)+'</span><span>EMI date: '+(l.left>0?emiLabel(l):'—')+(l.rate?' · '+l.rate+'% a year':'')+'</span><span>'+Math.round(pct)+'% paid off</span></div>'+
+      (editIdx===i?editorHtml(l,i):'')+'<div class="act">'+(l.left>0?'<button class="p" data-pay="'+i+'">Mark EMI paid</button><button data-clear="'+i+'">Loan cleared</button><button data-edit="'+i+'">Change EMI</button>':'')+'<button data-del="'+i+'">Remove</button></div></div>';
+  }).join(""):'<div class="empty">No loans yet. Tap “Add a loan”.</div>';
+  var cl=$("clist");cl.innerHTML="";
+  Array.prototype.slice.call($("list").querySelectorAll(".loan.done")).forEach(function(n){cl.appendChild(n)});
+  if(!$("list").children.length)$("list").innerHTML='<div class="empty">No active loans. Tap “Add a loan”.</div>';
+  if(!cl.children.length)cl.innerHTML='<div class="empty">No cleared loans yet.</div>';
+  var ni=sortedIdx().filter(function(k){return S.loans[k].left>0})[0];
+  $("nextUp").innerHTML=ni===undefined?"No EMI coming up.":"Next EMI: <b>"+esc(S.loans[ni].name)+"</b>, "+inr(S.loans[ni].emi)+" on <b>"+nextDue(S.loans[ni]).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})+"</b>";
+}
+function nextDue(l){var now=new Date(),d=dueDate(l,now);if(l.paid===ym(now)){var nm=new Date(now.getFullYear(),now.getMonth()+1,1),last=new Date(nm.getFullYear(),nm.getMonth()+1,0).getDate();d=new Date(nm.getFullYear(),nm.getMonth(),Math.min(l.day,last))}return d}
+function sortedIdx(){return S.loans.map(function(l,i){return i}).sort(function(a,b){var A=S.loans[a],B=S.loans[b];if((A.left>0)!==(B.left>0))return A.left>0?-1:1;if(A.left<=0)return 0;return nextDue(A)-nextDue(B)})}
+function emiLabel(l){var now=new Date(),d=dueDate(l,now);if(l.paid===ym(now)){var nm=new Date(now.getFullYear(),now.getMonth()+1,1),last=new Date(nm.getFullYear(),nm.getMonth()+1,0).getDate();d=new Date(nm.getFullYear(),nm.getMonth(),Math.min(l.day,last))}return d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
+function short(x){x=Math.round(x);if(x>=1e7)return "₹"+(x/1e7).toFixed(1).replace(/\.0$/,"")+"Cr";if(x>=1e5)return "₹"+(x/1e5).toFixed(1).replace(/\.0$/,"")+"L";return inr(x)}
+function fmtDate(){return new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
+function logIt(m){S.log=S.log||[];S.log.unshift({t:Date.now(),m:m});if(S.log.length>300)S.log.length=300}
+function renderLog(){var L=S.log||[];$("logList").innerHTML=L.length?L.map(function(x){return '<div class="logrow"><span class="logdot"></span><div><div class="logmsg">'+esc(x.m)+'</div><div class="logtime">'+new Date(x.t).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})+'</div></div></div>'}).join(""):'<div class="empty">No changes yet. Anything you add or change will show here.</div>'}
+function adjHtml(t,label){return '<div class="adj"><label>'+label+'</label><div class="adjrow"><input type="number" min="0" inputmode="decimal" placeholder="Amount (₹)"><button data-adj="'+t+'" data-sign="1">+ Add</button><button data-adj="'+t+'" data-sign="-1">− Subtract</button></div></div>'}
+function adjust(b){var inp=b.parentNode.querySelector("input"),v=+inp.value,t=$(b.dataset.adj);if(!(v>0)||!t)return;var n=Math.max(0,(+t.value||0)+(+b.dataset.sign)*v);if(t.id==="have")logIt("Money I have: "+(+b.dataset.sign>0?"added ":"subtracted ")+inr(v)+" ("+inr(+t.value||0)+" to "+inr(n)+")");t.value=Math.round(n*100)/100;inp.value="";if(t.id==="have")t.dispatchEvent(new Event("input"))}
+function rEditor(r,i){return '<div class="row" style="margin-top:12px"><div><label>Change amount (₹)</label><input id="eRamt" type="number" min="0" inputmode="numeric" value="'+r.amt+'"></div></div>'+adjHtml("eRamt","Or add / subtract")+'<div class="act"><button class="p" data-rsave="'+i+'">Save changes</button><button data-rcancel="1">Cancel</button><span id="eRerr" class="bad"></span></div>'}
+function editorHtml(l,i){return '<div class="row" style="margin-top:12px"><div><label>New EMI (₹)</label><input id="eEmi" type="number" min="0" inputmode="numeric" value="'+l.emi+'"></div><div><label>Amount left (₹)</label><input id="eLeft" type="number" min="0" inputmode="numeric" value="'+Math.round(l.left)+'"></div></div>'+adjHtml("eLeft","Add or subtract from amount left")+'<div class="act"><button class="p" data-esave="'+i+'">Save changes</button><button data-ecancel="1">Cancel</button><span id="eErr" class="bad"></span></div>'}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+$("inc").value=S.inc||"";$("exp").value=S.exp||"";
+$("inc").oninput=function(){S.inc=+this.value;save();render()};
+$("exp").oninput=function(){S.exp=+this.value;save();render()};
+$("have").value=S.have||"";
+$("have").oninput=function(){S.have=+this.value;save();render()};
+var pv={};
+[["have","Money I have"],["inc","Monthly income"],["exp","Monthly expenses"]].forEach(function(f){var el=$(f[0]);el.addEventListener("focus",function(){pv[f[0]]=+S[f[0]]||0});el.addEventListener("change",function(){var nv=+S[f[0]]||0;if(pv[f[0]]!==undefined&&nv!==pv[f[0]]){logIt(f[1]+" changed: "+inr(pv[f[0]])+" to "+inr(nv));pv[f[0]]=nv;save();render()}})});
+$("radd").onclick=function(){
+  var n=$("rn").value.trim(),a=+$("ra").value;
+  if(!n||a<=0){$("rerr").textContent="Fill the name and the amount.";return}
+  $("rerr").textContent="";
+  S.recv.push({name:n,amt:a,date:$("rd").value,got:false});logIt("Added person: "+n+" owes "+inr(a));
+  ["rn","ra","rd"].forEach(function(i){$(i).value=""});$("addRecv").open=false;save();render();
+};
+$("recv").onclick=function(ev){
+  var b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.got!==undefined){var r=S.recv[+b.dataset.got];r.got=true;S.have=(+S.have||0)+r.amt;$("have").value=S.have;logIt("Money received from "+r.name+": "+inr(r.amt)+" (added to money I have)")}
+  else if(b.dataset.rdel!==undefined){logIt("Removed person: "+S.recv[+b.dataset.rdel].name);S.recv.splice(+b.dataset.rdel,1);editRecv=-1}
+  else if(b.dataset.adj!==undefined){adjust(b);return}
+  else if(b.dataset.redit!==undefined){editRecv=+b.dataset.redit;render();return}
+  else if(b.dataset.rcancel!==undefined){editRecv=-1;render();return}
+  else if(b.dataset.rsave!==undefined){var na=+$("eRamt").value;if(!(na>0)){$("eRerr").textContent="Enter an amount above 0.";return}var pr=S.recv[+b.dataset.rsave];if(pr.amt!==na)logIt("Changed amount for "+pr.name+": "+inr(pr.amt)+" to "+inr(na));pr.amt=na;editRecv=-1}
+  save();render();
+};
+$("add").onclick=function(){
+  var n=$("n").value.trim(),o=+$("o").value,e=+$("e").value,dv=$("d").value,dd=dv?new Date(dv+"T00:00:00"):null,r=+$("r").value||0;
+  if(!n||o<=0||e<=0||!dd){$("err").textContent="Fill the name, amount left, EMI and the EMI date.";return}
+  $("err").textContent="";
+  S.loans.push({name:n,orig:o,left:o,emi:e,day:dd.getDate(),start:dv,rate:r,paid:""});logIt("Added loan: "+n+" ("+inr(o)+" left, EMI "+inr(e)+")");
+  ["n","o","e","d","r"].forEach(function(i){$(i).value=""});$("addLoan").open=false;save();render();
+};
+$("list").onclick=function(ev){
+  var b=ev.target.closest("button");if(!b)return;var l;
+  if(b.dataset.pay!==undefined){l=S.loans[+b.dataset.pay];
+    var intr=l.rate?l.left*l.rate/1200:0;l.left=Math.max(0,l.left-Math.max(0,l.emi-intr));l.paid=ym(new Date());if(l.left<1)l.left=0;logIt("Marked EMI paid: "+l.name+" ("+inr(l.emi)+"). Left: "+inr(l.left));if(l.left===0){l.clearedOn=fmtDate();logIt("Loan cleared: "+l.name)}}
+  else if(b.dataset.clear!==undefined){l=S.loans[+b.dataset.clear];logIt("Marked loan cleared: "+l.name+" (was "+inr(l.left)+" left)");l.left=0;l.clearedOn=fmtDate()}
+  else if(b.dataset.del!==undefined){logIt("Removed loan: "+S.loans[+b.dataset.del].name);S.loans.splice(+b.dataset.del,1);editIdx=-1}
+  else if(b.dataset.adj!==undefined){adjust(b);return}
+  else if(b.dataset.edit!==undefined){editIdx=+b.dataset.edit;render();var f=$("eEmi");if(f)f.focus();return}
+  else if(b.dataset.ecancel!==undefined){editIdx=-1;render();return}
+  else if(b.dataset.esave!==undefined){
+    var ne=+$("eEmi").value,nl=+$("eLeft").value;
+    if(!(ne>0)||!(nl>=0)){$("eErr").textContent="Enter an EMI above 0 and the amount left.";return}
+    l=S.loans[+b.dataset.esave];var ch=[];if(l.emi!==ne)ch.push("EMI "+inr(l.emi)+" to "+inr(ne));if(Math.round(l.left)!==Math.round(nl))ch.push("amount left "+inr(l.left)+" to "+inr(nl));if(ch.length)logIt("Changed "+l.name+": "+ch.join(", "));l.emi=ne;l.left=nl;if(nl===0)l.clearedOn=fmtDate();editIdx=-1}
+  save();render();
+};
+render();
+$("clist").onclick=$("list").onclick;
+$("tab-money").addEventListener("click",function(ev){var b=ev.target.closest('button[data-adj="have"]');if(b)adjust(b)});
+var TABS=["home","loans","money","cleared","log"];
+function showTab(t){if(TABS.indexOf(t)<0)t="home";document.body.setAttribute("data-tab",t);TABS.forEach(function(x){$("tab-"+x).classList.toggle("on",x===t);$("nav-"+x).setAttribute("aria-current",x===t?"page":"false")});try{if(location.hash!=="#"+t)history.replaceState(null,"","#"+t)}catch(e){}window.scrollTo(0,0)}
+document.querySelector(".tabs").onclick=function(ev){var b=ev.target.closest("button");if(b)showTab(b.dataset.tab)};
+window.addEventListener("hashchange",function(){showTab((location.hash||"").slice(1))});
+try{showTab((location.hash||"").slice(1))}catch(e){showTab("home")}
+(async function(){
+  try{
+    if(typeof claude==="undefined"||!claude.use)throw 0;
+    var db=await claude.use("db"),user=await claude.use("user");
+    if(!db||!user)throw 0;
+    var id=await user.id();if(!id)throw 0;
+    var ref=db.doc("data/users/"+id+"/state");
+    var MK="loans-merged-v1",merged=false;try{merged=!!localStorage.getItem(MK)}catch(e){}
+    var merging=touched||!merged;
+    var snap=await ref.get();
+    var clone=function(o){return JSON.parse(JSON.stringify(o))};
+    if(snap.exists){
+      var d=clone(snap.data());
+      d.loans=d.loans||[];d.recv=d.recv||[];d.log=d.log||[];
+      if(merging){
+        var lk=function(l){return [l.name,l.orig,l.emi,l.day].join("|")},rk=function(r){return [r.name,r.amt,r.date].join("|")},hl={},hr={};
+        d.loans.forEach(function(l){hl[lk(l)]=1});d.recv.forEach(function(r){hr[rk(r)]=1});
+        S.loans.forEach(function(l){if(!hl[lk(l)])d.loans.push(l)});
+        S.recv.forEach(function(r){if(!hr[rk(r)])d.recv.push(r)});
+        d.inc=S.inc||d.inc;d.exp=S.exp||d.exp;d.have=S.have||d.have;
+        var hk={};d.log.forEach(function(x){hk[x.t+"|"+x.m]=1});(S.log||[]).forEach(function(x){if(!hk[x.t+"|"+x.m])d.log.push(x)});d.log.sort(function(a,b){return b.t-a.t});
+      }
+      S={loans:d.loans,inc:d.inc||0,exp:d.exp||0,have:d.have||0,recv:d.recv,log:d.log.slice(0,300)};
+      try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+      $("inc").value=S.inc||"";$("exp").value=S.exp||"";$("have").value=S.have||"";
+      render();
+      if(merging)await ref.set(clone(S));
+    }else if(S.loans.length||S.recv.length||S.inc||S.have){
+      await ref.set(clone(S));
+    }
+    dbDoc=ref;
+    try{localStorage.setItem(MK,"1")}catch(e){}
+    setSync("Saved online ✓");
+  }catch(e){setSync("Saved on this device")}
+})();
+})();
+</script>
+</body>
+</html>
