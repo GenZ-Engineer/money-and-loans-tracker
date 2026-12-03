@@ -2,8 +2,7 @@
 
 A calm, mobile-first tracker for your loans, EMIs and money you are owed. Add each loan once, tick off EMIs every month, and always know what is left to pay and what you can safely take on.
 
-> **Live demo:** `https://YOUR-USERNAME.github.io/money-and-loans-tracker/` (replace after enabling GitHub Pages, see [Deploy](#deploy-with-github-pages))
-
+> **Live demo:** https://genz-engineer.github.io/money-and-loans-tracker/
 <p align="center">
   <img src="docs/screenshots/home.png" width="230" alt="Home tab with total left to pay and money summary">
   <img src="docs/screenshots/loans.png" width="230" alt="Loans tab sorted by due date">
@@ -45,7 +44,7 @@ This app does **not** connect to banks or loan apps. You enter the numbers yours
 No build step or dependencies.
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/money-and-loans-tracker.git
+git clone https://github.com/GenZ-Engineer/money-and-loans-tracker.git
 cd money-and-loans-tracker
 # open index.html in a browser, or serve it:
 python3 -m http.server 8000   # then visit http://localhost:8000
@@ -56,8 +55,7 @@ python3 -m http.server 8000   # then visit http://localhost:8000
 1. Push this repository to GitHub.
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, choose **Deploy from a branch**, select `main` and `/ (root)`, then **Save**.
-4. After a minute your site is live at `https://YOUR-USERNAME.github.io/money-and-loans-tracker/`.
-
+4. After a minute your site is live at `https://genz-engineer.github.io/money-and-loans-tracker/`.
 ## Project structure
 
 ```
