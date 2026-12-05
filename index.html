@@ -199,7 +199,7 @@ button.p:hover{filter:brightness(1.05)}
 var KEY="loans-v1",S={loans:[],inc:0,exp:0};
 try{var raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
 S.recv=S.recv||[];S.have=S.have||0;S.log=S.log||[];
-var dbDoc=null,syncT=null,touched=false,editIdx=-1,editRecv=-1;
+var dbDoc=null,syncT=null,touched=false,editIdx=-1,editRecv=-1,clearIdx=-1;
 function setSync(t){var e=document.getElementById("sync");if(e)e.textContent=t}
 function save(){touched=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(dbDoc){setSync("Saving…");clearTimeout(syncT);syncT=setTimeout(function(){dbDoc.set(JSON.parse(JSON.stringify(S))).then(function(){setSync("Saved online ✓")}).catch(function(){setSync("Could not save online. Saved on this device only.")})},600)}}
@@ -253,7 +253,7 @@ function render(){renderLog();
     return '<div class="loan'+(l.left<=0?' done':'')+'"><h3><span>'+esc(l.name)+'</span><span class="tag '+s.k+'">'+s.t+'</span></h3>'+(l.left<=0?'<div class="cleared">✓ Loan cleared. Nothing left to pay'+(l.clearedOn?' (since '+l.clearedOn+')':'')+'.</div>':'')+
       '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
       '<div class="meta"><span>Left: <b>'+inr(Math.max(0,l.left))+'</b></span><span>EMI: '+inr(l.emi)+'</span><span>EMI date: '+(l.left>0?emiLabel(l):'—')+(l.rate?' · '+l.rate+'% a year':'')+'</span><span>'+Math.round(pct)+'% paid off</span></div>'+
-      (editIdx===i?editorHtml(l,i):'')+'<div class="act">'+(l.left>0?'<button class="p" data-pay="'+i+'">Mark EMI paid</button><button data-clear="'+i+'">Loan cleared</button><button data-edit="'+i+'">Change EMI</button>':'')+'<button data-del="'+i+'">Remove</button></div></div>';
+      (editIdx===i?editorHtml(l,i):'')+(clearIdx===i?clearAsk(l,i):'')+'<div class="act">'+(l.left>0?'<button class="p" data-pay="'+i+'">Mark EMI paid</button><button data-clear="'+i+'">Loan cleared</button><button data-edit="'+i+'">Change EMI</button>':'')+'<button data-del="'+i+'">Remove</button></div></div>';
   }).join(""):'<div class="empty">No loans yet. Tap “Add a loan”.</div>';
   var cl=$("clist");cl.innerHTML="";
   Array.prototype.slice.call($("list").querySelectorAll(".loan.done")).forEach(function(n){cl.appendChild(n)});
@@ -269,6 +269,8 @@ function short(x){x=Math.round(x);if(x>=1e7)return "₹"+(x/1e7).toFixed(1).repl
 function fmtDate(){return new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"})}
 function logIt(m){S.log=S.log||[];S.log.unshift({t:Date.now(),m:m});if(S.log.length>300)S.log.length=300}
 function renderLog(){var L=S.log||[];$("logList").innerHTML=L.length?L.map(function(x){return '<div class="logrow"><span class="logdot"></span><div><div class="logmsg">'+esc(x.m)+'</div><div class="logtime">'+new Date(x.t).toLocaleString("en-IN",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit"})+'</div></div></div>'}).join(""):'<div class="empty">No changes yet. Anything you add or change will show here.</div>'}
+function spend(a,why){var h=+S.have||0,take=Math.min(a,h);if(!(a>0))return;S.have=Math.round((h-take)*100)/100;$("have").value=S.have||"";logIt("Money I have: subtracted "+inr(take)+" for "+why+" ("+inr(h)+" to "+inr(S.have)+")"+(take<a?". Only "+inr(h)+" was available":""))}
+function clearAsk(l,i){return '<div class="box" style="margin-top:12px;background:var(--soft);box-shadow:none"><b>Clear this loan?</b><p style="margin:6px 0 10px">Subtract '+inr(l.left)+' from Money I have? (You have '+inr(+S.have||0)+'.)</p><div class="act" style="margin-top:0"><button class="p" data-cyes="'+i+'">Yes, subtract</button><button data-cno="'+i+'">No, just clear</button><button data-ccancel="1">Cancel</button></div></div>'}
 function adjHtml(t,label){return '<div class="adj"><label>'+label+'</label><div class="adjrow"><input type="number" min="0" inputmode="decimal" placeholder="Amount (₹)"><button data-adj="'+t+'" data-sign="1">+ Add</button><button data-adj="'+t+'" data-sign="-1">− Subtract</button></div></div>'}
 function adjust(b){var inp=b.parentNode.querySelector("input"),v=+inp.value,t=$(b.dataset.adj);if(!(v>0)||!t)return;var n=Math.max(0,(+t.value||0)+(+b.dataset.sign)*v);if(t.id==="have")logIt("Money I have: "+(+b.dataset.sign>0?"added ":"subtracted ")+inr(v)+" ("+inr(+t.value||0)+" to "+inr(n)+")");t.value=Math.round(n*100)/100;inp.value="";if(t.id==="have")t.dispatchEvent(new Event("input"))}
 function rEditor(r,i){return '<div class="row" style="margin-top:12px"><div><label>Change amount (₹)</label><input id="eRamt" type="number" min="0" inputmode="numeric" value="'+r.amt+'"></div></div>'+adjHtml("eRamt","Or add / subtract")+'<div class="act"><button class="p" data-rsave="'+i+'">Save changes</button><button data-rcancel="1">Cancel</button><span id="eRerr" class="bad"></span></div>'}
@@ -285,17 +287,17 @@ $("radd").onclick=function(){
   var n=$("rn").value.trim(),a=+$("ra").value;
   if(!n||a<=0){$("rerr").textContent="Fill the name and the amount.";return}
   $("rerr").textContent="";
-  S.recv.push({name:n,amt:a,date:$("rd").value,got:false});logIt("Added person: "+n+" owes "+inr(a));
+  S.recv.push({name:n,amt:a,date:$("rd").value,got:false});logIt("Added person: "+n+" owes "+inr(a)+($("rd").value?", return date "+new Date($("rd").value+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):""));
   ["rn","ra","rd"].forEach(function(i){$(i).value=""});$("addRecv").open=false;save();render();
 };
 $("recv").onclick=function(ev){
   var b=ev.target.closest("button");if(!b)return;
-  if(b.dataset.got!==undefined){var r=S.recv[+b.dataset.got];r.got=true;S.have=(+S.have||0)+r.amt;$("have").value=S.have;logIt("Money received from "+r.name+": "+inr(r.amt)+" (added to money I have)")}
+  if(b.dataset.got!==undefined){var r=S.recv[+b.dataset.got];r.got=true;S.have=(+S.have||0)+r.amt;$("have").value=S.have;logIt("Money received from "+r.name+": "+inr(r.amt)+" (money I have: "+inr(S.have-r.amt)+" to "+inr(S.have)+")")}
   else if(b.dataset.rdel!==undefined){logIt("Removed person: "+S.recv[+b.dataset.rdel].name);S.recv.splice(+b.dataset.rdel,1);editRecv=-1}
   else if(b.dataset.adj!==undefined){adjust(b);return}
   else if(b.dataset.redit!==undefined){editRecv=+b.dataset.redit;render();return}
   else if(b.dataset.rcancel!==undefined){editRecv=-1;render();return}
-  else if(b.dataset.rsave!==undefined){var na=+$("eRamt").value;if(!(na>0)){$("eRerr").textContent="Enter an amount above 0.";return}var pr=S.recv[+b.dataset.rsave];if(pr.amt!==na)logIt("Changed amount for "+pr.name+": "+inr(pr.amt)+" to "+inr(na));pr.amt=na;editRecv=-1}
+  else if(b.dataset.rsave!==undefined){var na=+$("eRamt").value;if(!(na>0)){$("eRerr").textContent="Enter an amount above 0.";return}var pr=S.recv[+b.dataset.rsave];if(pr.amt!==na)logIt("Changed amount for "+pr.name+": "+inr(pr.amt)+" to "+inr(na)+" ("+(na>pr.amt?"+":"−")+inr(Math.abs(na-pr.amt))+")");pr.amt=na;editRecv=-1}
   save();render();
 };
 $("add").onclick=function(){
@@ -308,11 +310,13 @@ $("add").onclick=function(){
 $("list").onclick=function(ev){
   var b=ev.target.closest("button");if(!b)return;var l;
   if(b.dataset.pay!==undefined){l=S.loans[+b.dataset.pay];
-    var intr=l.rate?l.left*l.rate/1200:0;l.left=Math.max(0,l.left-Math.max(0,l.emi-intr));l.paid=ym(new Date());if(l.left<1)l.left=0;logIt("Marked EMI paid: "+l.name+" ("+inr(l.emi)+"). Left: "+inr(l.left));if(l.left===0){l.clearedOn=fmtDate();logIt("Loan cleared: "+l.name)}}
-  else if(b.dataset.clear!==undefined){l=S.loans[+b.dataset.clear];logIt("Marked loan cleared: "+l.name+" (was "+inr(l.left)+" left)");l.left=0;l.clearedOn=fmtDate()}
-  else if(b.dataset.del!==undefined){logIt("Removed loan: "+S.loans[+b.dataset.del].name);S.loans.splice(+b.dataset.del,1);editIdx=-1}
+    var intr=l.rate?l.left*l.rate/1200:0;var payAmt=Math.min(l.emi,l.left+intr);l.left=Math.max(0,l.left-Math.max(0,l.emi-intr));l.paid=ym(new Date());if(l.left<1)l.left=0;logIt("Marked EMI paid: "+l.name+" ("+inr(l.emi)+"). Left: "+inr(l.left));spend(payAmt,"EMI of "+l.name);if(l.left===0){l.clearedOn=fmtDate();logIt("Loan cleared: "+l.name)}}
+  else if(b.dataset.clear!==undefined){clearIdx=+b.dataset.clear;editIdx=-1;render();return}
+  else if(b.dataset.ccancel!==undefined){clearIdx=-1;render();return}
+  else if(b.dataset.cyes!==undefined||b.dataset.cno!==undefined){var ci=+(b.dataset.cyes!==undefined?b.dataset.cyes:b.dataset.cno);l=S.loans[ci];logIt("Marked loan cleared: "+l.name+" (was "+inr(l.left)+" left)");if(b.dataset.cyes!==undefined)spend(l.left,"clearing "+l.name);l.left=0;l.clearedOn=fmtDate();clearIdx=-1}
+  else if(b.dataset.del!==undefined){logIt("Removed loan: "+S.loans[+b.dataset.del].name);S.loans.splice(+b.dataset.del,1);editIdx=-1;clearIdx=-1}
   else if(b.dataset.adj!==undefined){adjust(b);return}
-  else if(b.dataset.edit!==undefined){editIdx=+b.dataset.edit;render();var f=$("eEmi");if(f)f.focus();return}
+  else if(b.dataset.edit!==undefined){editIdx=+b.dataset.edit;clearIdx=-1;render();var f=$("eEmi");if(f)f.focus();return}
   else if(b.dataset.ecancel!==undefined){editIdx=-1;render();return}
   else if(b.dataset.esave!==undefined){
     var ne=+$("eEmi").value,nl=+$("eLeft").value;

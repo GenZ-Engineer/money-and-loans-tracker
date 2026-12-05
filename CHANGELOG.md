@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## [1.1.0] - 2026-12-05
+
+### Added
+- Marking an EMI as paid now subtracts the amount from "Money I have"
+- Clearing a loan asks whether to subtract the remaining amount from "Money I have"
+- "Money I have" never goes below zero; the log records when less money was available
+- More detailed change log for "Money others owe me": return dates, amount changes (+/-) and balance after money received
+
 ## [1.0.0] - 2026-12-04
 
 ### Added
